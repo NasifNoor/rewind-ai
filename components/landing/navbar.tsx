@@ -4,7 +4,6 @@ import Link from "next/link";
 const links = [
   { href: "#features", label: "Features" },
   { href: "#how-it-works", label: "About" },
-  { href: "https://github.com", label: "GitHub", external: true },
 ];
 
 export function Navbar() {
@@ -14,11 +13,21 @@ export function Navbar() {
         className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8"
         aria-label="Main navigation"
       >
-        <Link href="/" className="group flex items-center gap-2.5" aria-label="Rewind home">
+        <Link
+          href="/"
+          className="group flex items-center gap-2.5"
+          aria-label="Rewind home"
+        >
           <span className="flex size-8 items-center justify-center rounded-lg bg-violet-500 text-white shadow-lg shadow-violet-500/25 transition-transform duration-200 group-hover:rotate-[-12deg]">
-            <RotateCcw className="size-4" strokeWidth={2.5} aria-hidden="true" />
+            <RotateCcw
+              className="size-4"
+              strokeWidth={2.5}
+              aria-hidden="true"
+            />
           </span>
-          <span className="text-[15px] font-semibold tracking-tight text-white">Rewind</span>
+          <span className="text-[15px] font-semibold tracking-tight text-white">
+            Rewind
+          </span>
         </Link>
 
         <div className="flex items-center gap-1 sm:gap-5">
