@@ -1,0 +1,6 @@
+import { ArrowLeft, RotateCcw } from "lucide-react";
+import Link from "next/link";
+
+export function AnalysisHeader() {
+  return <header className="flex flex-col gap-6 border-b border-white/[0.08] pb-8 sm:flex-row sm:items-end sm:justify-between"><div><Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-zinc-300 transition-colors hover:text-white"><RotateCcw className="size-4 text-violet-300" aria-hidden="true" /> Rewind</Link><h1 className="mt-6 text-3xl font-semibold tracking-[-0.04em] text-white sm:text-4xl">Conversation Analysis</h1><p className="mt-2 text-sm leading-6 text-zinc-400 sm:text-base">Understand what happened and how communication could improve.</p></div><div className="flex items-center gap-3"><Link href="/" className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-white/10 px-3.5 text-sm font-medium text-zinc-300 transition-colors hover:border-white/20 hover:bg-white/[0.05] hover:text-white"><ArrowLeft className="size-4" aria-hidden="true" /> Back</Link><Link href="/#import" className="inline-flex h-10 items-center justify-center rounded-lg bg-violet-500 px-3.5 text-sm font-medium text-white transition-colors hover:bg-violet-400">Analyze another conversation</Link></div></header>;
+}

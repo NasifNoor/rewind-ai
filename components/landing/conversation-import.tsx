@@ -1,19 +1,86 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FileImage, ImageUp, Sparkles } from "lucide-react";
+import { FileImage, ImageUp, LoaderCircle, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
+import { toast, Toaster } from "sonner";
+
+import { analysisSchema } from "@/lib/schema";
+import { saveAnalysis } from "@/lib/storage";
+
+function getErrorMessage(payload: unknown): string | null {
+  if (
+    typeof payload === "object" &&
+    payload !== null &&
+    "error" in payload &&
+    typeof payload.error === "string"
+  ) {
+    return payload.error;
+  }
+
+  return null;
+}
 
 export function ConversationImport() {
+  const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
+  const [conversation, setConversation] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  async function handleAnalyze() {
+    if (isLoading) {
+      return;
+    }
+
+    const trimmedConversation = conversation.trim();
+
+    if (!trimmedConversation) {
+      toast.error("Please enter a conversation.");
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const response = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ conversation: trimmedConversation }),
+      });
+      const payload: unknown = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(getErrorMessage(payload) ?? "Unable to analyze the conversation. Please try again.");
+      }
+
+      const parsedAnalysis = analysisSchema.safeParse(payload);
+      if (!parsedAnalysis.success) {
+        throw new Error("The analysis response was invalid. Please try again.");
+      }
+
+      if (!saveAnalysis(parsedAnalysis.data)) {
+        throw new Error("Unable to save the analysis. Please try again.");
+      }
+
+      router.push("/analysis");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "A network error occurred. Please try again.";
+      toast.error(message);
+    } finally {
+      setIsLoading(false);
+    }
+  }
 
   return (
-    <section
-      id="import"
-      className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24"
-      aria-labelledby="import-heading"
-    >
+    <>
+      <Toaster theme="dark" />
+      <section
+        id="import"
+        className="scroll-mt-20 px-5 py-16 sm:px-8 sm:py-24"
+        aria-labelledby="import-heading"
+      >
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -72,17 +139,27 @@ export function ConversationImport() {
           <textarea
             id="conversation"
             placeholder="Paste your conversation here..."
+            value={conversation}
+            onChange={(event) => setConversation(event.target.value)}
+            disabled={isLoading}
             className="min-h-36 w-full resize-y rounded-2xl border border-white/[0.09] bg-zinc-950/50 px-4 py-3.5 text-sm leading-6 text-zinc-200 outline-none placeholder:text-zinc-600 focus:border-violet-400/60 focus:ring-2 focus:ring-violet-400/15"
           />
           <button
             type="button"
+            onClick={handleAnalyze}
+            disabled={isLoading}
             className="mt-4 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-violet-500 px-4 text-sm font-medium text-white transition-all hover:scale-[1.01] hover:bg-violet-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300"
           >
-            <Sparkles className="size-4" aria-hidden="true" /> Analyze
-            conversation
+            {isLoading ? (
+              <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />
+            ) : (
+              <Sparkles className="size-4" aria-hidden="true" />
+            )}
+            {isLoading ? "Analyzing..." : "Analyze conversation"}
           </button>
         </div>
       </motion.div>
-    </section>
+      </section>
+    </>
   );
 }
