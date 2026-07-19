@@ -36,7 +36,6 @@ export function Navbar() {
               <a
                 key={label}
                 href={href}
-                {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
                 className="text-sm text-zinc-400 transition-colors hover:text-white"
               >
                 {label}
