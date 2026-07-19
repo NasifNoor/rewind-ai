@@ -32,7 +32,7 @@ export function Navbar() {
 
         <div className="flex items-center gap-1 sm:gap-5">
           <div className="hidden items-center gap-5 sm:flex">
-            {links.map(({ href, label, external }) => (
+            {links.map(({ href, label }) => (
               <a
                 key={label}
                 href={href}
